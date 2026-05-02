@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Cadastro de Usuário</title>
+    <h:outputStylesheet library="css" name="cadastro.css"/>
+</h:head>
+
+<h:body>
+
+    <!--
+        h:form      → equivalente ao <form> do HTML, necessário para qualquer input JSF
+        p:panel     → componente PrimeFaces que cria um painel com título
+    -->
+    <h:form id="formCadastro">
+
+        <p:panel header="Cadastro de Usuário" styleClass="cadastro-panel">
+
+            <!-- Mensagens de erro/sucesso globais do formulário -->
+            <p:growl id="mensagens" showDetail="true" life="4000"/>
+
+            <p:panelGrid columns="2" styleClass="grid-cadastro"
+                         columnClasses="col-label, col-input">
+
+                <!-- ── Nome ────────────────────────────────────────────── -->
+                <p:outputLabel for="nome" value="Nome completo *"/>
+                <p:inputText id="nome"
+                             value="#{usuarioBean.usuario.nome}"
+                             required="true"
+                             requiredMessage="Nome é obrigatório"
+                             maxlength="100"
+                             placeholder="Ex: Maria Silva">
+                    <f:validateLength minimum="2" maximum="100"/>
+                </p:inputText>
+
+                <!-- ── E-mail ───────────────────────────────────────────── -->
+                <p:outputLabel for="email" value="E-mail *"/>
+                <p:inputText id="email"
+                             value="#{usuarioBean.usuario.email}"
+                             required="true"
+                             requiredMessage="E-mail é obrigatório"
+                             validatorMessage="Formato de e-mail inválido"
+                             placeholder="Ex: maria@email.com">
+                    <f:validateRegex pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"/>
+                </p:inputText>
+
+                <!-- ── CPF ─────────────────────────────────────────────── -->
+                <p:outputLabel for="cpf" value="CPF *"/>
+                <p:inputMask id="cpf"
+                             value="#{usuarioBean.usuario.cpf}"
+                             mask="999.999.999-99"
+                             required="true"
+                             requiredMessage="CPF é obrigatório"
+                             placeholder="000.000.000-00"/>
+
+                <!-- ── Data de nascimento ──────────────────────────────── -->
+                <p:outputLabel for="dataNascimento" value="Data de nascimento *"/>
+                <p:datePicker id="dataNascimento"
+                              value="#{usuarioBean.usuario.dataNascimento}"
+                              pattern="dd/MM/yyyy"
+                              required="true"
+                              requiredMessage="Data de nascimento é obrigatória"
+                              maxdate="#{usuarioBean.dataMaxima}"
+                              showIcon="true"
+                              yearNavigator="true"
+                              monthNavigator="true"
+                              yearRange="1920:2010"/>
+
+                <!-- ── Telefone ────────────────────────────────────────── -->
+                <p:outputLabel for="telefone" value="Telefone *"/>
+                <p:inputMask id="telefone"
+                             value="#{usuarioBean.usuario.telefone}"
+                             mask="(99) 99999-9999"
+                             required="true"
+                             requiredMessage="Telefone é obrigatório"
+                             placeholder="(00) 00000-0000"/>
+
+            </p:panelGrid>
+
+            <!-- ── Botões ──────────────────────────────────────────────── -->
+            <div class="botoes">
+
+                <!--
+                    p:commandButton → botão que chama métodos do ManagedBean via AJAX.
+                    update="#formCadastro" → após o envio, atualiza o formulário inteiro na tela.
+                    actionListener → método Java chamado ao clicar.
+                -->
+                <p:commandButton value="Salvar"
+                                 icon="pi pi-check"
+                                 styleClass="btn-salvar"
+                                 actionListener="#{usuarioBean.salvar}"
+                                 update="formCadastro"
+                                 process="@form"/>
+
+                <p:commandButton value="Limpar"
+                                 icon="pi pi-refresh"
+                                 styleClass="btn-limpar"
+                                 actionListener="#{usuarioBean.limpar}"
+                                 update="formCadastro"
+                                 immediate="true"
+                                 type="button"/>
+            </div>
+
+        </p:panel>
+
+        <!-- ── Tabela de usuários cadastrados ─────────────────────────── -->
+        <p:panel header="Usuários Cadastrados" styleClass="tabela-panel">
+
+            <!--
+                p:dataTable → tabela do PrimeFaces com paginação, ordenação e filtros.
+                value       → lista de objetos (#{usuarioBean.usuarios})
+                var         → nome da variável de cada item na iteração
+            -->
+            <p:dataTable id="tabelaUsuarios"
+                         value="#{usuarioBean.usuarios}"
+                         var="u"
+                         paginator="true"
+                         rows="10"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                         emptyMessage="Nenhum usuário cadastrado"
+                         styleClass="tabela-usuarios"
+                         sortMode="multiple">
+
+                <p:column headerText="ID" sortBy="#{u.id}" style="width:60px">
+                    <h:outputText value="#{u.id}"/>
+                </p:column>
+
+                <p:column headerText="Nome" sortBy="#{u.nome}" filterBy="#{u.nome}">
+                    <h:outputText value="#{u.nome}"/>
+                </p:column>
+
+                <p:column headerText="E-mail" sortBy="#{u.email}" filterBy="#{u.email}">
+                    <h:outputText value="#{u.email}"/>
+                </p:column>
+
+                <p:column headerText="CPF" style="width:140px">
+                    <h:outputText value="#{u.cpf}"/>
+                </p:column>
+
+                <p:column headerText="Nascimento" sortBy="#{u.dataNascimento}" style="width:120px">
+                    <h:outputText value="#{u.dataNascimento}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Ações" style="width:100px; text-align:center">
+                    <p:commandButton icon="pi pi-trash"
+                                     styleClass="btn-deletar"
+                                     title="Excluir usuário"
+                                     actionListener="#{usuarioBean.deletar(u.id)}"
+                                     update="formCadastro"
+                                     process="@this">
+                        <!-- Diálogo de confirmação antes de deletar -->
+                        <p:confirm header="Confirmação"
+                                   message="Deseja excluir #{u.nome}?"
+                                   icon="pi pi-exclamation-triangle"/>
+                    </p:commandButton>
+                </p:column>
+
+            </p:dataTable>
+
+        </p:panel>
+
+        <!-- ConfirmDialog global — necessário para os p:confirm funcionarem -->
+        <p:confirmDialog global="true" showEffect="fade" width="350">
+            <p:commandButton value="Sim" type="button"
+                             styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
+            <p:commandButton value="Não" type="button"
+                             styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
+        </p:confirmDialog>
+
+    </h:form>
+
+</h:body>
+</html>

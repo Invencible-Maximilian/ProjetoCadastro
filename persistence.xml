@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0"
+    xmlns="https://jakarta.ee/xml/ns/persistence"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+    https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+
+    <!--
+        Unidade de persistência = configuração de conexão com o banco.
+        O nome "cadastroPU" é referenciado em @PersistenceContext(unitName="cadastroPU").
+    -->
+    <persistence-unit name="cadastroPU" transaction-type="JTA">
+
+        <!-- Hibernate é o "provider" — implementação do JPA que faz o trabalho -->
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Lista as entidades gerenciadas pelo JPA -->
+        <class>br.com.cadastro.model.Usuario</class>
+
+        <properties>
+
+            <!-- ── Conexão com PostgreSQL ──────────────────────────────── -->
+            <!-- Em produção, use DataSource do servidor (JNDI) ao invés disto -->
+            <property name="jakarta.persistence.jdbc.driver"
+                      value="org.postgresql.Driver"/>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:postgresql://localhost:5432/cadastro_db"/>
+            <property name="jakarta.persistence.jdbc.user" value="postgres"/>
+            <property name="jakarta.persistence.jdbc.password" value="sua_senha_aqui"/>
+
+            <!-- ── Dialeto do Hibernate para PostgreSQL ────────────────── -->
+            <!-- Define como o Hibernate gera SQL compatível com o PostgreSQL -->
+            <property name="hibernate.dialect"
+                      value="org.hibernate.dialect.PostgreSQLDialect"/>
+
+            <!-- ── DDL automático ─────────────────────────────────────── -->
+            <!--
+                update  → cria/atualiza tabelas automaticamente (bom para dev)
+                validate → só valida se as tabelas já existem (recomendado em prod)
+                create  → apaga e recria tudo (CUIDADO: perde dados!)
+            -->
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+
+            <!-- ── Log do SQL gerado (útil para aprender/debug) ─────────── -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+
+            <!-- ── Connection pooling básico do Hibernate ────────────────── -->
+            <property name="hibernate.connection.pool_size" value="10"/>
+
+        </properties>
+    </persistence-unit>
+
+</persistence>

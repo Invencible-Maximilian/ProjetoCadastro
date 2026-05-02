@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cadastro de Usuários</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Base ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0f1117;
+  --surface:  #181c27;
+  --surface2: #1e2333;
+  --border:   #2a3045;
+  --border2:  #3a4460;
+  --accent:   #4f8ef7;
+  --accent2:  #6fa8ff;
+  --green:    #34d399;
+  --red:      #f87171;
+  --text:     #e8ecf4;
+  --muted:    #8892aa;
+  --mono:     'DM Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* ── Cabeçalho ──────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 36px;
+  animation: fadeDown .5s ease both;
+}
+
+.header-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, #3b6fd4, #6fa8ff);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.header h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.header p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ── Card ───────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  animation: fadeUp .5s ease both;
+}
+.card:nth-child(2) { animation-delay: .08s; }
+.card:nth-child(3) { animation-delay: .15s; }
+
+.card-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.card-body { padding: 24px; }
+
+/* ── Formulário ─────────────────────────────────────────────────────── */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.form-grid .full { grid-column: 1 / -1; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.req { color: var(--accent2); margin-left: 2px; }
+
+input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+input::placeholder { color: var(--muted); opacity: .6; }
+input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79,142,247,.15);
+}
+input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(248,113,113,.12); }
+input.ok    { border-color: var(--green); }
+
+.field-msg {
+  font-size: 11px;
+  min-height: 16px;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.field-msg::before { content: ''; }
+.field-msg.show::before { content: '⚠ '; }
+
+/* ── Botões ─────────────────────────────────────────────────────────── */
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  grid-column: 1 / -1;
+}
+
+.btn {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+/* ── Toast ──────────────────────────────────────────────────────────── */
+#toast {
+  position: fixed; top: 24px; right: 24px;
+  z-index: 999;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+  min-width: 280px;
+  max-width: 340px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  animation: slideIn .3s ease;
+  pointer-events: all;
+}
+.toast-item.success { border-color: var(--green); }
+.toast-item.error   { border-color: var(--red); }
+.toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.toast-item.success .toast-dot { background: var(--green); }
+.toast-item.error   .toast-dot { background: var(--red); }
+
+/* ── Tabela ─────────────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .1s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+tbody td { padding: 12px 14px; }
+
+.badge-id {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  padding: 2px 7px;
+  color: var(--muted);
+}
+.col-email { color: var(--accent2); font-family: var(--mono); font-size: 12px; }
+.col-cpf   { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.btn-del {
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 16px;
+  padding: 4px 8px; border-radius: 6px;
+  transition: color .15s, background .15s;
+}
+.btn-del:hover { color: var(--red); background: rgba(248,113,113,.1); }
+
+.empty-state {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.empty-state .icon { font-size: 32px; margin-bottom: 10px; }
+
+/* ── Loader no botão ────────────────────────────────────────────────── */
+.spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+
+/* ── Animações ──────────────────────────────────────────────────────── */
+@keyframes fadeDown { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:none; } }
+@keyframes fadeUp   { from { opacity:0; transform:translateY(12px);  } to { opacity:1; transform:none; } }
+@keyframes slideIn  { from { opacity:0; transform:translateX(16px);  } to { opacity:1; transform:none; } }
+@keyframes spin     { to { transform:rotate(360deg); } }
+
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .full { grid-column: 1; }
+  body { padding: 20px 14px; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div class="container">
+
+  <!-- Cabeçalho -->
+  <div class="header">
+    <div class="header-icon">📋</div>
+    <div>
+      <h1>Cadastro de Usuários</h1>
+      <p>Sistema de cadastro — Java + PostgreSQL + JPA/Hibernate</p>
+    </div>
+  </div>
+
+  <!-- Formulário -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Novo Usuário</span>
+    </div>
+    <div class="card-body">
+      <form id="formCadastro" novalidate>
+        <div class="form-grid">
+
+          <!-- Nome -->
+          <div class="field">
+            <label for="nome">Nome completo <span class="req">*</span></label>
+            <input type="text" id="nome" placeholder="Ex: Maria Silva" autocomplete="name"/>
+            <span class="field-msg" id="msg-nome"></span>
+          </div>
+
+          <!-- E-mail -->
+          <div class="field">
+            <label for="email">E-mail <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="Ex: maria@email.com" autocomplete="email"/>
+            <span class="field-msg" id="msg-email"></span>
+          </div>
+
+          <!-- CPF -->
+          <div class="field">
+            <label for="cpf">CPF <span class="req">*</span></label>
+            <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14"/>
+            <span class="field-msg" id="msg-cpf"></span>
+          </div>
+
+          <!-- Data de nascimento -->
+          <div class="field">
+            <label for="dataNasc">Data de nascimento <span class="req">*</span></label>
+            <input type="date" id="dataNasc"/>
+            <span class="field-msg" id="msg-data"></span>
+          </div>
+
+          <!-- Telefone -->
+          <div class="field">
+            <label for="telefone">Telefone <span class="req">*</span></label>
+            <input type="text" id="telefone" placeholder="(00) 00000-0000" maxlength="15"/>
+            <span class="field-msg" id="msg-tel"></span>
+          </div>
+
+          <!-- Ações -->
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="btnSalvar">
+              <span id="btnIcon">💾</span>
+              <span id="btnLabel">Salvar cadastro</span>
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="limparForm()">
+              ↺ Limpar
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Usuários cadastrados</span>
+      <span id="contador" style="font-size:12px;color:var(--muted)">0 registros</span>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table id="tabela">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>CPF</th>
+              <th>Nascimento</th>
+              <th>Telefone</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbBody">
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="icon">🗂</div>
+                  Nenhum usuário cadastrado ainda
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===================================================================
+   CONFIGURAÇÃO DA API
+   Aponte para o seu servidor Java:
+   const API = 'http://localhost:8080/cadastro-api/api/usuarios';
+   =================================================================== */
+const API = 'http://localhost:8080/cadastro-api/api/usuarios';
+
+/* ── Estado local (simula banco para demo sem servidor) ────────────── */
+let usuarios = [];
+let nextId = 1;
+const DEMO_MODE = true; // troque para false quando tiver o backend rodando
+
+/* ── Máscara de CPF ─────────────────────────────────────────────────── */
+document.getElementById('cpf').addEventListener('input', function () {
+  let v = this.value.replace(/\D/g, '').slice(0, 11);
+  v = v.replace(/(\d{3})(\d)/, '$1.$2');
+  v = v.replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3');
+  v = v.replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3-$4');
+  this.value = v;
+});
+
+/* ── Máscara de telefone ────────────────────────────────────────────── */
+document.getElementById('telefone').addEventListener('input', function () {
+  let v = this.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length <= 10) v = v.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+  else                v = v.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+  this.value = v.trim().replace(/-$/, '');
+});
+
+/* ── Validação ──────────────────────────────────────────────────────── */
+function setErr(id, msg) {
+  const inp = document.getElementById(id);
+  const msgEl = document.getElementById('msg-' + id.replace('dataNasc','data').replace('telefone','tel'));
+  inp.className = 'error';
+  if (msgEl) { msgEl.textContent = msg; msgEl.className = 'field-msg show'; }
+}
+function setOk(id) {
+  const inp = document.getElementById(id);
+  const msgEl = document.getElementById('msg-' + id.replace('dataNasc','data').replace('telefone','tel'));
+  inp.className = 'ok';
+  if (msgEl) { msgEl.textContent = ''; msgEl.className = 'field-msg'; }
+}
+
+function validar() {
+  let ok = true;
+  const nome = document.getElementById('nome').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const cpf = document.getElementById('cpf').value.replace(/\D/g,'');
+  const data = document.getElementById('dataNasc').value;
+  const tel = document.getElementById('telefone').value.replace(/\D/g,'');
+
+  if (nome.length < 2)               { setErr('nome','Nome deve ter pelo menos 2 caracteres'); ok=false; } else setOk('nome');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr('email','E-mail inválido'); ok=false; } else setOk('email');
+  if (cpf.length !== 11)             { setErr('cpf','CPF deve ter 11 dígitos'); ok=false; } else setOk('cpf');
+  if (!data)                         { setErr('dataNasc','Data obrigatória'); ok=false; }
+  else if (new Date(data) >= new Date()) { setErr('dataNasc','Data deve ser no passado'); ok=false; }
+  else setOk('dataNasc');
+  if (tel.length < 10)               { setErr('telefone','Telefone inválido'); ok=false; } else setOk('telefone');
+
+  return ok;
+}
+
+/* ── Submissão ──────────────────────────────────────────────────────── */
+document.getElementById('formCadastro').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!validar()) return;
+
+  setBtnLoading(true);
+
+  const payload = {
+    nome:           document.getElementById('nome').value.trim(),
+    email:          document.getElementById('email').value.trim(),
+    cpf:            document.getElementById('cpf').value.replace(/\D/g,''),
+    dataNascimento: document.getElementById('dataNasc').value,
+    telefone:       document.getElementById('telefone').value.trim()
+  };
+
+  try {
+    if (DEMO_MODE) {
+      // ── Modo demo: sem servidor ──────────────────────────────────────
+      await delay(600); // simula latência
+      const dup = usuarios.find(u => u.email === payload.email);
+      if (dup) throw new Error('E-mail já cadastrado: ' + payload.email);
+      const dupCpf = usuarios.find(u => u.cpf === payload.cpf);
+      if (dupCpf) throw new Error('CPF já cadastrado.');
+      payload.id = nextId++;
+      usuarios.push(payload);
+    } else {
+      // ── Modo produção: chama a API REST Java ─────────────────────────
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.erro || 'Erro ao cadastrar');
+      }
+      await carregarUsuariosDaAPI();
+    }
+
+    toast('Usuário ' + payload.nome + ' cadastrado!', 'success');
+    limparForm();
+    renderTabela();
+
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setBtnLoading(false);
+  }
+});
+
+/* ── Deletar ────────────────────────────────────────────────────────── */
+async function deletar(id) {
+  if (!confirm('Deseja excluir este usuário?')) return;
+  try {
+    if (DEMO_MODE) {
+      await delay(300);
+      usuarios = usuarios.filter(u => u.id !== id);
+    } else {
+      const res = await fetch(API + '/' + id, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Erro ao deletar');
+      await carregarUsuariosDaAPI();
+    }
+    toast('Usuário removido.', 'success');
+    renderTabela();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+/* ── Renderizar tabela ──────────────────────────────────────────────── */
+function renderTabela() {
+  const tbody = document.getElementById('tbBody');
+  const cont  = document.getElementById('contador');
+  cont.textContent = usuarios.length + ' registro' + (usuarios.length !== 1 ? 's' : '');
+
+  if (usuarios.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">🗂</div>Nenhum usuário cadastrado ainda</div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = usuarios.map(u => `
+    <tr>
+      <td><span class="badge-id">#${u.id}</span></td>
+      <td>${esc(u.nome)}</td>
+      <td><span class="col-email">${esc(u.email)}</span></td>
+      <td><span class="col-cpf">${formatCpf(u.cpf)}</span></td>
+      <td>${formatData(u.dataNascimento)}</td>
+      <td>${esc(u.telefone)}</td>
+      <td><button class="btn-del" onclick="deletar(${u.id})" title="Excluir">🗑</button></td>
+    </tr>
+  `).join('');
+}
+
+/* ── Carregar usuários da API ───────────────────────────────────────── */
+async function carregarUsuariosDaAPI() {
+  const res = await fetch(API);
+  usuarios = await res.json();
+}
+
+/* ── Limpar formulário ──────────────────────────────────────────────── */
+function limparForm() {
+  ['nome','email','cpf','dataNasc','telefone'].forEach(id => {
+    document.getElementById(id).value = '';
+    document.getElementById(id).className = '';
+  });
+  ['nome','email','cpf','data','tel'].forEach(id => {
+    const el = document.getElementById('msg-' + id);
+    if (el) { el.textContent=''; el.className='field-msg'; }
+  });
+}
+
+/* ── UI helpers ─────────────────────────────────────────────────────── */
+function setBtnLoading(on) {
+  const btn = document.getElementById('btnSalvar');
+  btn.disabled = on;
+  document.getElementById('btnIcon').innerHTML  = on ? '<span class="spinner"></span>' : '💾';
+  document.getElementById('btnLabel').textContent = on ? 'Salvando...' : 'Salvar cadastro';
+}
+
+function toast(msg, type='success') {
+  const wrap = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = `toast-item ${type}`;
+  el.innerHTML = `<div class="toast-dot"></div><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3500);
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function esc(s) { return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function formatCpf(c) { c=String(c).replace(/\D/g,''); return c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'); }
+function formatData(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  return day ? `${day}/${m}/${y}` : d;
+}
+
+/* Init */
+renderTabela();
+</script>
+</body>
+</html>
